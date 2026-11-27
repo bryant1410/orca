@@ -207,9 +207,9 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
       onOpen={(row, opener) => {
         if (row.kind === 'worker') {
           props.onOpenWorker?.(row, opener)
-        } else if (row.kind === 'command' || row.settlement) {
+        } else if (row.kind === 'command' || row.kind === 'workflow' || row.settlement) {
           props.onShowProviderDetails?.(row, opener)
-        } else if (row.providerId) {
+        } else if (row.kind === 'agent' && row.providerId) {
           props.onShowAgent?.(row.providerId)
         }
       }}

@@ -43,6 +43,39 @@ it('opens a command through its command route and retains capability-gated untar
   expect(stop).toHaveBeenCalledWith()
 })
 
+it('opens a workflow through its details route, not the subagent view', () => {
+  const details = vi.fn()
+  const agent = vi.fn()
+  render(
+    <TooltipProvider>
+      <NativeChatBackgroundTasksStatus
+        tasks={[
+          { id: 'workflow-3', kind: 'workflow', description: 'Review the branch', state: 'working' }
+        ]}
+        settledTasks={[]}
+        supportsTaskStop={false}
+        offersStopAll={false}
+        stoppingTaskIds={new Set()}
+        stoppingAll={false}
+        indicatorActive
+        isVisible
+        expanded
+        onExpandedChange={() => {}}
+        onStop={() => {}}
+        onShowProviderDetails={details}
+        onShowAgent={agent}
+      />
+    </TooltipProvider>
+  )
+  const opener = within(screen.getByRole('region', { name: 'Workers' })).getAllByRole('button')[0]
+  fireEvent.click(opener)
+  expect(details).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: 'workflow', providerId: 'workflow-3' }),
+    opener
+  )
+  expect(agent).not.toHaveBeenCalled()
+})
+
 it('opens captured invocation details for a retained provider failure', () => {
   const details = vi.fn()
   const agent = vi.fn()
